@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spillmodell 7er – Ballbesittelse og kampplan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1411; --panel:#161e1a; --line:#25302a; --txt:#e9f0ec; --mut:#97a69d;
+    --us:#4da3ff; --us-d:#1d5fae; --gk:#ffd23f; --opp:#ff5a5f; --ball:#ffffff; --acc:#7dffb0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:560px;margin:0 auto;padding:16px 14px 48px}
+  header h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;line-height:1;margin:4px 0 6px;letter-spacing:.3px;text-transform:uppercase}
+  header p{margin:0;color:var(--mut);font-size:14px;line-height:1.45}
+  .quote{border-left:3px solid var(--acc);padding:6px 10px;margin:12px 0 4px;font-style:italic;color:#cfe;font-size:14px}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--mut);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--acc);color:#06210f;border-color:var(--acc)}
+  .stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .scene-title{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px 0}
+  .scene-title h2{font-family:"Barlow Condensed",sans-serif;font-size:22px;margin:0;text-transform:uppercase;letter-spacing:.3px}
+  .scene-title span{color:var(--mut);font-size:12px;font-weight:600}
+  svg{display:block;width:100%;height:auto;touch-action:manipulation}
+  .cap{min-height:62px;padding:10px 14px;font-size:15px;line-height:1.4;border-top:1px solid var(--line);background:#121915}
+  .prog{height:3px;background:var(--line)}
+  .prog i{display:block;height:100%;width:0;background:var(--acc)}
+  .ctrl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+  .btn{border:1px solid var(--line);background:#1d2721;color:var(--txt);border-radius:10px;height:40px;min-width:44px;padding:0 12px;font-size:15px;font-weight:600;cursor:pointer}
+  .btn.play{background:var(--acc);color:#06210f;border-color:var(--acc);min-width:64px}
+  .btn.sm{font-size:13px}
+  .btn.tg.on{border-color:var(--acc);color:var(--acc)}
+  .sp{flex:1}
+  .notes{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+  .notes h3,.sec h3{font-family:"Barlow Condensed",sans-serif;font-size:19px;text-transform:uppercase;margin:4px 0 6px;letter-spacing:.3px;color:var(--acc)}
+  .notes ul,.sec ul{margin:0;padding-left:18px}
+  .notes li,.sec li{margin:5px 0;font-size:14px;line-height:1.45}
+  .sec{margin-top:22px}
+  .sec h2{font-family:"Barlow Condensed",sans-serif;font-size:26px;text-transform:uppercase;margin:0 0 8px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:10px}
+  .roles{display:grid;grid-template-columns:1fr;gap:8px}
+  .role{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+  .role b{display:block;font-size:15px;margin-bottom:2px}
+  .role em{color:var(--mut);font-style:normal;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--mut);font-size:12px;padding:8px 2px 0}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .ln{width:18px;border-top:2px dashed}
+  footer{color:var(--mut);font-size:12px;margin-top:24px;text-align:center}
+  @media (min-width:520px){.roles{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p style="text-transform:uppercase;letter-spacing:1px;font-size:11px;font-weight:600;color:var(--acc)">Spillmodell · 7er · 2-3-1 · I kveld: mot FA Vennesla</p>
+    <h1>Vi har ballen.<br>Da har ikke de den.</h1>
+    <div class="quote">«Ballen sirkulerer, spillerne beveger seg. Ingen står stille – og ingen står alene.» – Pep</div>
+  </header>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="stage">
+    <div class="scene-title"><h2 id="stitle"></h2><span id="scount"></span></div>
+    <svg id="pitch" viewBox="-17 -5 136 150" aria-label="Animert taktikkbrett"></svg>
+    <div class="prog"><i id="prog"></i></div>
+    <div class="cap" id="cap"></div>
+    <div class="ctrl">
+      <button class="btn" id="prev" aria-label="Forrige scene">⏮</button>
+      <button class="btn play" id="play">▶ Spill</button>
+      <button class="btn" id="next" aria-label="Neste scene">⏭</button>
+      <div class="sp"></div>
+      <button class="btn sm" id="speed">1×</button>
+      <button class="btn sm tg" id="loop" title="Gjenta scenen">🔁</button>
+    </div>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--us)"></i>Oss</span>
+    <span><i class="dot" style="background:var(--gk)"></i>Greg</span>
+    <span><i class="dot" style="background:var(--opp)"></i>FA Vennesla</span>
+    <span><i class="ln" style="border-color:#ffe066"></i>Pasning</span>
+    <span><i class="ln" style="border-color:#fff"></i>Løp</span>
+    <span><i class="dot" style="background:rgba(125,255,176,.35)"></i>Trekant</span>
+  </div>
+
+  <div class="notes" id="notes"></div>
+
+  <section class="sec">
+    <h2>Kampplan mot FA Vennesla</h2>
+    <div class="card">
+      <h3>Prinsippet</h3>
+      <p style="margin:0;font-size:14px;line-height:1.5">De presser høyt og vil ha fysiske dueller. Så vi lar ballen gjøre jobben: den løper fortere enn dem. Én–to touch når de kommer, og når de har mange folk høyt, går vi over presset til Andrey (scene 3). Vi vinner ikke ved å bryte med dem – vi vinner ved å ikke være der når de kommer.</p>
+    </div>
+    <div class="card">
+      <h3>Med ball – slå presset</h3>
+      <ul>
+        <li><b>Andreas holder igjen.</b> Han balanserer midten og løper ikke i boksen. Ligger ballen klar 20 meter fra mål: skudd fra distanse.</li>
+        <li><b>Falsk 6'er (scene 4)</b> når de følger mann mot mann: Andreas drar med seg sin mann ut, Andrey faller ned, Henok går inn i rommet.</li>
+        <li><b>Utspill B er våpen nr. 1.</b> Presser de Greg med mange: rett på Andrey. Han skjermer, Sebastian og Henok løper forbi.</li>
+        <li><b>Andre ball.</b> Når ballen går lang, står Sebastian, Henok og Andreas tett rundt Andrey for å vinne returen.</li>
+        <li><b>Raske føtter i egen halvdel.</b> Ingen dribling foran eget mål. Ballen skal være borte før duellen kommer.</li>
+        <li><b>Sebastian slipper ballen tidligere</b> på egen halvdel enn vanlig – på deres halvdel kan han holde den så mye han vil.</li>
+        <li><b>Bruk Greg.</b> Tilbakespill til Greg trekker presset frem – da åpner rommet bak dem seg.</li>
+        <li><b>Henok: én touch videre.</b> Ikke ta imot med ryggen til en fysisk motspiller.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Duellene</h3>
+      <ul>
+        <li><b>Andreas, Stewen og Remy tar duellene</b> – det er de som vinner dem. De andre unngår dem med ballbevegelse.</li>
+        <li><b>Stewen: tøff, men smart.</b> De kommer til å provosere. Ingen unødvendige kort – vi trenger ham på banen.</li>
+        <li>Remy blokkerer skudd – de som presser høyt skyter gjerne fra distanse etter balltap.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Restforsvar og ved balltap</h3>
+      <ul>
+        <li><b>Andreas er låst som 3. midtstopper</b> når ballen er på deres halvdel. Stewen og Remy smalner inn.</li>
+        <li><b>Greg står høyt</b> og rydder ballene bak.</li>
+        <li><b>5 sekunders motpress</b> fra de tre nærmeste – så faller alle ned bak ballen.</li>
+        <li>Dødballer for oss: tre blir igjen, alltid.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Bytter</h3>
+      <ul>
+        <li><b>Abdifatah, Marco, Sajjad og Vidar</b> på benken. Fysisk motstander = vi trenger friske bein. Bytt ofte, gjerne hvert 8.–10. minutt.</li>
+        <li>Den som kommer inn går rett inn i rollen til den som går ut – samme prinsipper, samme bevegelser.</li>
+        <li><b>Leder vi:</b> mer sirkulering via Greg, bruk tid. <b>Ligger vi under:</b> Andreas kan gå ett hakk høyere, og vi går oftere direkte på Andrey.</li>
+        <li><b>Plan B (siste scene):</b> Vinner Stewen ballen, setter han fart fremover – Andreas faller ned og tar plassen hans til Stewen er tilbake.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Roller</h2>
+    <div class="roles">
+      <div class="role"><em>Keeper</em><b>Greg</b>Vår 7. markspiller. Starter angrep, tar tilbakespill, bytter side. Sweeper når vi angriper.</div>
+      <div class="role"><em>Venstre back</em><b>Stewen</b>Bredde i oppbygging og driv fremover når det er rom. Duellene ja – taktiske fellinger nei. Vi trenger deg på banen!</div>
+      <div class="role"><em>Høyre back</em><b>Remy</b>Robust og rolig. Smal når vi angriper, blokkerer skudd. Spiller enkelt videre til Henok/Greg.</div>
+      <div class="role"><em>Sentral midt</em><b>Andreas</b>Ankeret og dirigenten. Kommer ned og henter fra Greg, faller ned som 3. stopper, tar spissen i duell. Holder igjen løpene fremover og balanserer midten – men får han rom utenfor boksen: skyt fra distanse.</div>
+      <div class="role"><em>Venstre midt</em><b>Sebastian</b>Holder ballen under press og setter opp andre. Finner lomma bak deres midtbane, løper forbi Andrey.</div>
+      <div class="role"><em>Høyre midt</em><b>Henok</b>Pasningsfoten. Få ballen med tid, spill på første touch. Unngå å vende i trafikk.</div>
+      <div class="role"><em>Spiss</em><b>Andrey</b>Skjerm, hold, legg av – og vær i boksen når ballen kommer. Begge bein.</div>
+      <div class="role"><em>Innbyttere</em><b>Abdifatah · Marco · Sajjad · Vidar</b>Friske bein mot et fysisk lag. Går inn i rollen til den som går ut, med de samme prinsippene.</div>
+    </div>
+  </section>
+  <footer>Trykk på en scene for å hoppe dit · ▶ spiller hele filmen</footer>
+</div>
+
+<script>
+(function(){
+const NS="http://www.w3.org/2000/svg";
+const DWELL=0.55;
+const US={G:"Greg",ST:"Stewen",RE:"Remy",SN:"Andreas",SB:"Sebastian",AR:"Henok",AN:"Andrey",AB:"Abdifatah",MA:"Marco",SA:"Sajjad",VI:"Vidar"};
+const INI={G:"G",ST:"SW",RE:"R",SN:"AS",SB:"SB",AR:"HE",AN:"AN",AB:"AB",MA:"MA",SA:"SA",VI:"VI"};
+const OPP=["K","O1","O2","O3","O4","O5","O6"];
+const BASE={G:[50,132],ST:[36,108],RE:[64,108],SN:[50,76],SB:[28,72],AR:[72,72],AN:[50,34],AB:[109,66],MA:[109,78],SA:[109,90],VI:[109,102],
+  K:[50,5],O1:[38,28],O2:[62,28],O3:[30,58],O4:[50,56],O5:[70,58],O6:[50,92]};
+
+const SCENES=[
+{t:"Grunnoppstilling",start:{b:"G"},
+ notes:["2-3-1 er utgangspunktet – ikke adressen.","Andreas er nøkkelen: han flytter seg mellom midtbane og forsvar og bestemmer formen vår.","Andreas holder igjen løpene fremover og balanserer midten. Han går ikke i boksen – men får han rom 20 meter fra mål: skudd!","Greg regnes som markspiller med ball."],
+ f:[
+ {d:2.6,cap:"Vår 2-3-1: Greg i mål, Stewen og Remy bak, Sebastian – Andreas – Henok på midten, Andrey på topp."},
+ {d:2.2,p:{SN:[50,102],ST:[24,104],RE:[76,104]},hl:["ST","SN","RE"],cap:"Når vi angriper faller Andreas ned mellom backene → tre bak. Det er forsikringen mot kontring."},
+ {d:2.2,p:{SN:[50,76],ST:[36,108],RE:[64,108]},cap:"Posisjonene er et utgangspunkt. Ingen står stille – vi beveger oss hele tiden for å gi ballen et hjem."}
+ ]},
+{t:"Utspill A: Andreas henter",start:{o:{O6:[50,98],O3:[34,76],O5:[66,76],O4:[50,68]},b:"G"},
+ notes:["Backene går HELT ut til sidelinja. Det trekker motstanderen bredt og åpner midten.","Andreas kommer ned i rommet foran Greg. Vender han ikke trygt: tilbake til Greg eller ut til back.","Stewen får drive med ballen i bredden – der er risikoen ok.","Trekanten Stewen–Sebastian–Andreas gir alltid to pasningsvalg."],
+ f:[
+ {d:1.8,p:{ST:[10,116],RE:[90,116],SN:[50,108],SB:[22,82],AR:[78,82],AN:[50,46]},o:{O6:[57,120],O3:[22,96],O5:[78,96],O4:[50,94]},cap:"Backene trekker ut til siden – midten åpner seg. Andreas kommer ned og henter."},
+ {d:1.1,b:"SN",tri:[["G","ST","SN"]],cap:"Greg spiller Andreas."},
+ {d:1.4,p:{ST:[10,100],SN:[46,106]},o:{O4:[47,100],O3:[18,92],O6:[52,112]},b:"ST",cap:"Blir Andreas presset? Ut til Stewen i bredden."},
+ {d:1.6,p:{ST:[14,84],SB:[32,70],SN:[40,94],AN:[44,44]},o:{O3:[20,80],O4:[40,84]},b:"ST",tri:[["ST","SB","SN"]],cap:"Stewen driver fremover. Sebastian finner lomma, Andreas følger etter."},
+ {d:1.0,b:"SB",tri:[["ST","SB","SN"]],cap:"Trekant Stewen – Sebastian – Andreas: alltid to alternativer."},
+ {d:1.2,p:{SB:[34,64],AN:[42,42],AR:[66,58]},o:{O1:[44,34]},b:"AN",cap:"Sebastian vender og finner Andrey."},
+ {d:1.4,p:{AN:[42,40],AR:[62,42],SB:[34,50]},tri:[["AN","SB","AR"]],w:1.5,cap:"Andrey skjermer – Henok og Sebastian kommer i støtte. Vi er forbi presset."}
+ ]},
+{t:"Utspill B: Direkte på Andrey",start:{p:{ST:[10,114],RE:[90,114],SN:[50,108],SB:[24,82],AR:[76,82],AN:[50,50]},o:{O6:[50,118],O3:[20,100],O5:[80,100],O4:[50,96],O1:[44,44],O2:[58,44]},b:"G"},
+ notes:["Presser de høyt med mange: hopp over presset. Greg slår rett på Andrey.","Andrey skjermer med ryggen mot mål – han trenger ikke vende.","Sebastian og Henok løper FORBI Andrey, så han har noe å spille på.","Andreas og backene blir igjen og sikrer."],
+ f:[
+ {d:1.6,p:{AN:[50,56]},o:{O1:[50,50],O2:[60,52]},b:"AN",cap:"De presser høyt? Greg går rett på Andrey."},
+ {d:1.6,p:{SB:[34,40],AR:[66,40],AN:[50,58]},o:{O1:[50,52],O3:[24,88],O5:[76,88]},tri:[["AN","SB","AR"]],cap:"Andrey skjermer. Sebastian og Henok løper forbi ham – nå har han noe å spille på."},
+ {d:1.0,p:{AR:[66,36]},o:{O2:[64,44]},b:"AR",cap:"Legg av til Henok i fart."},
+ {d:1.5,p:{AR:[64,24],AN:[46,24],SB:[30,24],SN:[50,88],ST:[24,100],RE:[76,100]},o:{O1:[52,30],O2:[66,30]},hl:["SN"],cap:"Henok driver, Andrey snur inn i boksen. Bak: Andreas og backene sikrer."},
+ {d:0.9,p:{AN:[44,16]},b:"AN",cap:"Innspill til Andrey…"},
+ {d:0.8,b:[47,0],goal:1,w:2.6,cap:"…og han avslutter. Mål!"}
+ ]},
+{t:"Falsk 6'er",start:{p:{G:[50,132],ST:[24,112],RE:[76,112],SN:[50,84],SB:[28,74],AR:[72,72],AN:[50,40]},o:{O6:[50,104],O4:[50,78],O3:[30,66],O5:[70,64],O1:[50,46],O2:[62,36]},b:"G"},
+ notes:["Greg har ballen. Andreas kommer ned som om han skal hente – og drar med seg sin mann.","I stedet buer han ut til høyre. Markøren følger etter: hele midten er tom.","Andrey faller ned i tomrommet, drar med seg stopperen og tar imot fra Greg.","Samtidig går Henok fra høyre og inn i rommet Andrey forlot. Der står han alene.","Andrey finner Henok, som avslutter. Sebastian blir med i angrepet for returen.","Andreas fyller Henoks plass på høyre – balansen er intakt.","Virker best når de følger mann mot mann – akkurat som et lag som presser høyt."],
+ f:[
+ {d:1.7,p:{SN:[50,104],AR:[74,70]},o:{O4:[50,96],O6:[46,112]},hl:["SN"],cap:"Greg har ballen. Andreas kommer ned som om han skal hente – og tar med seg sin mann."},
+ {d:1.8,p:{SN:[78,98],AN:[50,64],AR:[68,58]},o:{O4:[72,94],O1:[50,58]},hl:["AN"],cap:"…men Andreas buer ut til høyre. Markøren følger – midten er tom. Andrey faller ned og drar med seg stopperen."},
+ {d:1.3,p:{AN:[50,68],AR:[58,42],SB:[36,52]},o:{O1:[50,62],O5:[72,62]},b:"AN",tri:[["G","AN","AR"]],cap:"Greg spiller rett i tomrommet til Andrey. Samtidig går Henok fra høyre inn i rommet Andrey forlot."},
+ {d:1.2,p:{AR:[56,38],SB:[36,36],SN:[72,72],ST:[30,104],RE:[66,104]},b:"AR",hl:["AR"],tri:[["AN","AR","SB"]],cap:"Andrey finner Henok – helt alene. Sebastian blir med i angrepet, Andreas fyller Henoks plass på høyre."},
+ {d:1.1,p:{AR:[54,22],SB:[38,20]},o:{O2:[62,28],O1:[50,56]},b:"AR",cap:"Henok drar mot mål…"},
+ {d:0.8,b:[47,0],goal:1,w:2.6,cap:"…og avslutter. Mål!"}
+ ]},
+{t:"Sirkulasjon og trekanter",start:{p:{G:[50,126],ST:[14,96],SN:[50,100],RE:[86,96],SB:[28,76],AR:[72,76],AN:[50,52]},o:{O6:[50,84],O3:[32,70],O4:[50,66],O5:[68,70],O1:[42,46],O2:[58,46]},b:"SN"},
+ notes:["Målet er å beholde ballen. Ballen jobber – motstanderen løper.","Alltid trekanter: den med ballen skal ha to pasningsvalg.","Å spille bakover er ikke feil. Det er å eie ballen.","Når de har flyttet seg til én side: bytt side via Greg.","Henok: én touch videre når det er trangt – ikke vend under press."],
+ f:[
+ {d:1.2,p:{ST:[14,92]},o:{O3:[22,82],O6:[42,90]},b:"ST",tri:[["ST","SN","SB"]],cap:"Ballen går – motstanderen må flytte seg."},
+ {d:1.3,p:{SB:[22,74],AN:[40,54]},o:{O3:[22,80],O4:[34,72]},b:"SB",tri:[["ST","SB","AN"]],cap:"Sebastian i trekant med Stewen og Andrey."},
+ {d:1.2,p:{SN:[42,98]},o:{O3:[24,78],O6:[44,94]},b:"SN",cap:"Andreasgt? Tilbake til Andreas. Å spille bakover er å eie ballen."},
+ {d:1.1,p:{G:[50,122]},o:{O6:[48,108]},b:"G",tri:[["G","SN","ST"]],cap:"Greg er vår sjuende markspiller. Bruk ham."},
+ {d:1.4,p:{RE:[88,100]},o:{O6:[56,114],O5:[76,86]},b:"RE",tri:[["G","RE","SN"]],cap:"De har flyttet seg til venstre – Greg bytter side til Remy."},
+ {d:1.3,p:{RE:[86,90],AR:[80,72],AN:[62,52]},o:{O5:[78,80]},b:"AR",tri:[["RE","AR","AN"]],cap:"Ny trekant på høyre: Remy – Henok – Andrey."},
+ {d:1.0,p:{SB:[42,50]},o:{O2:[62,46]},b:"AN",cap:"Henok spiller på første touch til Andrey."},
+ {d:1.3,p:{SB:[40,40]},b:"SB",tri:[["AR","AN","SB"]],cap:"Andrey legger av til Sebastian i fart. Vi beholder ballen og rykker frem."},
+ {d:1.4,p:{SN:[50,58],SB:[38,36]},o:{O3:[34,42],O4:[46,46]},b:"SB",hl:["SN"],cap:"Andreas følger etter – men holder seg bak angrepet, utenfor boksen."},
+ {d:1.0,b:"SN",cap:"Sebastian legger tilbake til Andreas. Rom foran ham…"},
+ {d:0.9,b:[56,0],goal:1,w:2,cap:"…skudd fra distanse! Det er Andreas' våpen."}
+ ]},
+{t:"Rotasjoner – aldri statisk",start:{p:{G:[50,124],ST:[18,94],SN:[50,98],RE:[82,94],SB:[28,70],AR:[72,70],AN:[50,46]},o:{O6:[50,82],O3:[32,66],O4:[50,62],O5:[68,66],O1:[42,42],O2:[58,42]},b:"ST"},
+ notes:["Rotasjon 1: Henok faller ned ved siden av Andreas og får ballen med tid – der er han farligst. Andreas blir stående og balanserer.","Rotasjon 2: Andrey faller ned, Sebastian løper i bakrommet Andrey forlot.","Regelen: den som er nærmest fyller hullet. Ikke den som «eier» posisjonen.","Andreas dirigerer – han roper hvem som går og hvem som blir."],
+ f:[
+ {d:1.8,p:{AR:[62,90],SN:[42,92]},o:{O5:[70,74]},cap:"Rotasjon 1: Henok faller ned ved siden av Andreas. Andreas løper ikke frem – han blir og balanserer midten."},
+ {d:1.0,b:"AR",tri:[["ST","AR","G"]],cap:"Stewen til Henok – han har tid og rom til å se opp."},
+ {d:1.8,p:{AN:[44,64],SB:[34,40]},o:{O1:[42,56]},cap:"Rotasjon 2: Andrey faller ned og drar med seg stopperen. Sebastian løper i rommet bak."},
+ {d:1.0,b:"AN",tri:[["AR","AN","SN"]],cap:"Henok finner Andrey…"},
+ {d:1.3,p:{SB:[36,32]},b:"SB",w:2,cap:"…som legger igjennom til Sebastian. Bevegelse skaper rom."}
+ ]},
+{t:"Plan B: Stewen setter fart",start:{p:{G:[50,128],ST:[22,100],RE:[72,104],SN:[50,92],SB:[30,70],AR:[72,68],AN:[50,40]},o:{O3:[24,84],O6:[50,98],O4:[46,74],O5:[70,72],O1:[42,40],O2:[60,40]},b:"O3"},
+ notes:["Stewen vinner duellen – da er det fritt frem: driv fremover i bredden.","Andreas faller straks ned og tar Stewens plass. Vi står fortsatt to bak + Greg.","Remy smalner inn mot midten.","Sebastian går innenfor og Andrey viser seg – Stewen har alltid to valg.","Når angrepet er over: Stewen jogger tilbake, Andreas går inn i midten igjen."],
+ f:[
+ {d:1.4,p:{ST:[22,94]},o:{O3:[23,90]},hl:["ST"],cap:"Motstanderen kommer på vår venstre side. Stewen går i duell."},
+ {d:1.0,o:{O3:[16,100]},b:"ST",hl:["ST"],cap:"Stewen vinner ballen – bein tøff som alltid."},
+ {d:1.6,p:{ST:[20,70],SN:[24,100],RE:[62,102],SB:[32,54],AN:[52,36]},o:{O4:[32,72],O6:[44,92]},b:"ST",hl:["SN"],cap:"Stewen setter fart fremover. Andreas faller ned og tar plassen hans – vi står fortsatt to bak."},
+ {d:1.4,p:{ST:[20,50],SB:[30,40]},o:{O4:[26,60],O1:[50,28]},b:"ST",tri:[["ST","SB","AN"]],cap:"Stewen driver videre. Sebastian går innenfor, Andrey viser seg."},
+ {d:1.0,p:{AN:[52,34]},b:"AN",cap:"Stewen finner Andrey…"},
+ {d:1.0,p:{SB:[36,20]},o:{O1:[52,30]},b:"SB",cap:"…som legger igjennom til Sebastian."},
+ {d:0.8,b:[45,0],goal:1,w:1.2,cap:"Sebastian avslutter. Mål!"},
+ {jump:1,d:0.4,p:{ST:[22,40],SB:[36,20],AN:[52,34],SN:[24,100],RE:[62,102],G:[50,128]},b:"G",cap:"Etterpå…"},
+ {d:2.2,p:{ST:[24,100],SN:[50,90],RE:[72,104],SB:[30,70],AN:[50,40]},cap:"Stewen jogger tilbake, Andreas går inn i midten igjen. Tilbake i struktur."}
+ ]}
+];
+
+/* ---------- resolve frames ---------- */
+function clone(o){const r={};for(const k in o)r[k]=o[k].slice();return r}
+function bpos(spec,pos){
+  if(Array.isArray(spec))return spec;
+  const p=pos[spec]; const opp=OPP.includes(spec);
+  return opp?[p[0]-1.6,p[1]+2.4]:[p[0]+1.6,p[1]-2.6];
+}
+SCENES.forEach(s=>{
+  let pos=clone(BASE);
+  Object.assign(pos,clone(s.start.p||{}),clone(s.start.o||{}));
+  let spec=s.start.b, ball=bpos(spec,pos), card=false, T=0;
+  s.init={pos:clone(pos),ball:ball.slice(),spec};
+  s.R=s.f.map(f=>{
+    const from=clone(pos), to=clone(pos);
+    Object.assign(to,clone(f.p||{}),clone(f.o||{}));
+    if(f.jump)Object.assign(from,clone(to));
+    const prevSpec=spec, nspec=f.b!==undefined?f.b:spec;
+    const passed=JSON.stringify(prevSpec)!==JSON.stringify(nspec);
+    const ballFrom=f.jump?bpos(nspec,to):ball.slice();
+    const ballTo=bpos(nspec,to);
+    if(f.card)card=true;
+    const r={d:f.d,w:f.w||0,say:f.say||null,t0:T,from,to,spec:nspec,passed:passed&&!f.jump,ballFrom,ballTo,cap:f.cap,tri:f.tri||[],hl:f.hl||[],goal:!!f.goal,gt:f.gt||"MÅL!",card,knock:f.knock||[]};
+    pos=to; spec=nspec; ball=ballTo; T+=f.d+DWELL+(f.w||0);
+    if(f.goal){ // ball goes back to keeper area silently for next frame logic
+    }
+    return r;
+  });
+});
+
+/* ---------- draw pitch ---------- */
+const svg=document.getElementById("pitch");
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e}
+const defs=el("defs",{});
+defs.innerHTML=`
+<marker id="ahW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#fff"/></marker>
+<marker id="ahY" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ffe066"/></marker>
+<radialGradient id="glow"><stop offset="0" stop-color="#7dffb0" stop-opacity=".55"/><stop offset="1" stop-color="#7dffb0" stop-opacity="0"/></radialGradient>`;
+for(let i=0;i<10;i++)el("rect",{x:0,y:i*14,width:100,height:14,fill:i%2?"#2f7d3a":"#2a7334"});
+const L={fill:"none",stroke:"rgba(255,255,255,.75)","stroke-width":.5};
+el("rect",Object.assign({x:0,y:0,width:100,height:140},L));
+el("line",Object.assign({x1:0,y1:70,x2:100,y2:70},L));
+el("circle",Object.assign({cx:50,cy:70,r:9},L));
+el("circle",{cx:50,cy:70,r:.8,fill:"rgba(255,255,255,.8)"});
+el("rect",Object.assign({x:22,y:0,width:56,height:20},L));
+el("rect",Object.assign({x:22,y:120,width:56,height:20},L));
+el("rect",Object.assign({x:38,y:0,width:24,height:6},L));
+el("rect",Object.assign({x:38,y:134,width:24,height:6},L));
+el("rect",{x:43,y:-2.6,width:14,height:2.6,fill:"rgba(255,255,255,.18)",stroke:"#fff","stroke-width":.5});
+el("rect",{x:43,y:140,width:14,height:2.6,fill:"rgba(255,255,255,.18)",stroke:"#fff","stroke-width":.5});
+el("rect",{x:103,y:60,width:11,height:58,rx:2,fill:"rgba(255,255,255,.05)",stroke:"rgba(255,255,255,.15)","stroke-width":.4});
+const bt=el("text",{x:108.5,y:57.5,"text-anchor":"middle","font-size":3,fill:"#97a69d","font-family":"Inter","font-weight":600});bt.textContent="BENK";
+const at=el("text",{x:-7,y:40,"text-anchor":"middle","font-size":3,fill:"#97a69d","font-family":"Inter","font-weight":600,transform:"rotate(-90 -7 40)"});at.textContent="ANGREP ↑";
+
+const SIDE={};
+const gSide=el("g",{});
+let autog=null;
+for(const id in SIDE){const sp=SIDE[id],g=el("g",{transform:`translate(${sp.p[0]},${sp.p[1]})`},gSide);
+  el("circle",{r:3.2,fill:"#8b919a",stroke:"#3d4248","stroke-width":.5},g);
+  const t=el("text",{y:1.1,"text-anchor":"middle","font-size":2.8,"font-weight":700,fill:"#fff","font-family":"Inter"},g);t.textContent=sp.n[0];
+  const h=el("text",{x:3.4,y:-1.6,"text-anchor":"middle","font-size":3.4},g);h.textContent="🏥";
+  el("rect",{x:-6,y:4.2,width:12,height:3.8,rx:1.1,fill:"rgba(0,0,0,.6)"},g);
+  const l=el("text",{y:7.1,"text-anchor":"middle","font-size":2.6,fill:"#fff","font-family":"Inter","font-weight":600},g);l.textContent=sp.n;
+  if(id==="LEO"){autog=el("text",{x:-3.8,y:-1.4,"text-anchor":"middle","font-size":3.2},g);autog.textContent="✍️";}
+}
+const gTri=el("g",{}), gArr=el("g",{}), gOpp=el("g",{}), gUs=el("g",{}), gBall=el("g",{}), gBoom=el("g",{}), gFx=el("g",{}), gSay=el("g",{});
+const P={};
+OPP.forEach(id=>{
+  const g=el("g",{},gOpp);
+  el("circle",{r:id==="K"?3:2.9,fill:id==="K"?"#b8334b":"#ff5a5f",stroke:"#5a0f14","stroke-width":.5,opacity:.9},g);
+  el("rect",{x:-.6,y:-2.8,width:1.2,height:5.6,fill:"rgba(255,255,255,.55)"},g);
+  P[id]={g};
+});
+Object.keys(US).forEach(id=>{
+  const g=el("g",{},gUs);
+  const ring=el("circle",{r:6,fill:"url(#glow)",opacity:0},g);
+  el("circle",{r:3.6,fill:id==="G"?"#ffd23f":"#4da3ff",stroke:id==="G"?"#7a5d00":"#0b2f5c","stroke-width":.6},g);
+  const t=el("text",{y:1.1,"text-anchor":"middle","font-size":2.8,"font-weight":700,fill:id==="G"?"#3a2c00":"#fff","font-family":"Inter"},g);t.textContent=INI[id];
+  const lbg=el("rect",{x:-8,y:4.6,width:16,height:4.2,rx:1.2,fill:"rgba(0,0,0,.6)"},g);
+  const lt=el("text",{y:7.75,"text-anchor":"middle","font-size":2.9,fill:"#fff","font-family":"Inter","font-weight":600},g);lt.textContent=US[id];
+  const w=Math.max(9,US[id].length*1.75+2);lbg.setAttribute("x",-w/2);lbg.setAttribute("width",w);
+  const card=el("rect",{x:2.2,y:-8,width:3,height:4,rx:.4,fill:"#e01e2a",stroke:"#fff","stroke-width":.3,opacity:0,transform:"rotate(12)"},g);
+  P[id]={g,ring,card};
+});
+el("circle",{r:1.6,fill:"#fff",stroke:"#111","stroke-width":.4},gBall);
+const goalTxt=el("text",{x:50,y:60,"text-anchor":"middle","font-size":14,"font-family":"Barlow Condensed","font-weight":800,fill:"#7dffb0",opacity:0,stroke:"#06210f","stroke-width":.6},gFx);goalTxt.textContent="MÅL!";
+
+/* ---------- engine ---------- */
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const easeO=t=>1-(1-t)*(1-t);
+const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+let si=0, fi=0, ft=0, playing=false, speed=1, loop=false, last=0, lastCap="";
+const capEl=document.getElementById("cap"), progEl=document.getElementById("prog");
+
+function setPos(id,p){P[id].g.setAttribute("transform",`translate(${p[0].toFixed(2)},${p[1].toFixed(2)})`);
+  if(US[id])P[id].g.setAttribute("opacity",p[0]>100?.55:1);}
+function render(){
+  const s=SCENES[si];
+  if(fi<0){ // initial state
+    for(const id in s.init.pos)setPos(id,s.init.pos[id]);
+    gBall.setAttribute("transform",`translate(${s.init.ball[0]},${s.init.ball[1]})`);
+    gTri.innerHTML="";gArr.innerHTML="";goalTxt.setAttribute("opacity",0);drawSay(null,"");
+    for(const id in US){P[id].ring.setAttribute("opacity",0);P[id].card.setAttribute("opacity",0)}
+    setCap(s.f[0].cap);progEl.style.width="0%";
+    return;
+  }
+  const r=s.R[fi];
+  const tm=Math.min(1,ft/r.d), e=ease(tm);
+  const cur={};
+  gBoom.innerHTML="";
+  for(const id in r.to){
+    if(r.knock.includes(id)){
+      const kt=Math.max(0,Math.min(1,(tm-.42)/.5));
+      cur[id]=lerp(r.from[id],r.to[id],easeO(kt));
+      const sc=1+.8*Math.sin(Math.PI*kt);
+      P[id].g.setAttribute("transform",`translate(${cur[id][0].toFixed(2)},${cur[id][1].toFixed(2)}) rotate(${(kt*900).toFixed(0)}) scale(${sc.toFixed(2)})`);
+      if(tm>.38&&tm<.85){const bt=(tm-.38)/.47;const f=r.from[id];
+        const tx=el("text",{x:f[0],y:f[1]+2,"text-anchor":"middle","font-size":(5+bt*6).toFixed(1),opacity:(1-bt).toFixed(2)},gBoom);tx.textContent="💥";}
+    } else {cur[id]=lerp(r.from[id],r.to[id],e);setPos(id,cur[id]);}
+  }
+  // ball
+  let b;
+  if(!r.passed){b=Array.isArray(r.spec)?r.spec:bpos(r.spec,cur);}
+  else{const pt=Math.max(0,Math.min(1,(tm-.08)/.8));const tgt=Array.isArray(r.spec)?r.spec:bpos(r.spec,cur);b=lerp(r.ballFrom,tgt,easeO(pt));}
+  gBall.setAttribute("transform",`translate(${b[0].toFixed(2)},${b[1].toFixed(2)})`);
+  // triangles
+  gTri.innerHTML="";
+  r.tri.forEach(tr=>{const pts=tr.map(id=>cur[id].join(",")).join(" ");
+    el("polygon",{points:pts,fill:"rgba(125,255,176,.16)",stroke:"rgba(125,255,176,.8)","stroke-width":.5,"stroke-dasharray":"1.2 .8",opacity:Math.min(1,tm*3)},gTri);});
+  // arrows
+  gArr.innerHTML="";
+  const op=Math.min(1,tm*4)*(tm>.98?.55:.85);
+  for(const id in US){const a=r.from[id],z=r.to[id];if(a[0]>100||z[0]>100)continue;
+    const dx=z[0]-a[0],dy=z[1]-a[1],dd=Math.hypot(dx,dy);if(dd<6)continue;
+    const k=(dd-4)/dd;
+    el("line",{x1:a[0],y1:a[1],x2:a[0]+dx*k,y2:a[1]+dy*k,stroke:"#fff","stroke-width":.5,"stroke-dasharray":"1.4 1",opacity:op*.8,"marker-end":"url(#ahW)"},gArr);}
+  if(r.passed){const a=r.ballFrom,z=r.ballTo,dx=z[0]-a[0],dy=z[1]-a[1],dd=Math.hypot(dx,dy);
+    if(dd>3){const k=(dd-2)/dd;el("line",{x1:a[0],y1:a[1],x2:a[0]+dx*k,y2:a[1]+dy*k,stroke:"#ffe066","stroke-width":.7,"stroke-dasharray":"2 1",opacity:op,"marker-end":"url(#ahY)"},gArr);}}
+  // highlights & card
+  const pulse=.55+.45*Math.sin(performance.now()/220);
+  for(const id in US){P[id].ring.setAttribute("opacity",r.hl.includes(id)?pulse:0);P[id].card.setAttribute("opacity",(id==="ST"&&r.card)?1:0);}
+  // speech
+  let sk=-1;for(let k=fi;k>=0;k--){if(s.R[k].say){sk=k;break}}
+  let showSay=null,key="";
+  if(sk>=0){const el2=(r.t0+ft)-s.R[sk].t0;if(el2<3.8+s.R[sk].w){showSay=s.R[sk].say;key=si+"-"+sk}}
+  drawSay(showSay,key);
+  const leoTalk=showSay&&showSay.LEO;
+  if(autog){autog.setAttribute("opacity",leoTalk?0:1);
+  autog.setAttribute("transform",`rotate(${(Math.sin(performance.now()/160)*18).toFixed(1)} -3.8 -2.4)`);}
+  goalTxt.setAttribute("opacity",r.goal&&tm>.85?1:0);if(goalTxt.textContent!==r.gt)goalTxt.textContent=r.gt;
+  setCap(r.cap||lastCap);
+  // progress
+  const tot=s.R.reduce((a,x)=>a+x.d+DWELL+x.w,0);let done=r.t0+Math.min(ft,r.d+DWELL+r.w);
+  progEl.style.width=(100*done/tot).toFixed(1)+"%";
+}
+let sayKey="";
+function wrap(t,n){const w=t.split(" "),out=[];let line="";w.forEach(x=>{if((line+" "+x).trim().length>n){out.push(line.trim());line=x}else line+=" "+x});if(line.trim())out.push(line.trim());return out}
+function drawSay(say,key){
+  if(key===sayKey)return;sayKey=key;gSay.innerHTML="";if(!say)return;
+  let stackY=null;
+  for(const id in say){const sp=SIDE[id];const big=say[id].length>3;
+    const lines=big?wrap(say[id],30):[say[id]];
+    const fs=big?2.9:4,lh=fs*1.3;
+    const w=big?Math.max(...lines.map(l=>l.length))*fs*.53+5:9, h=lines.length*lh+3;
+    const x=big?-15:sp.p[0]+4.5, y=big?sp.p[1]-6-h:sp.p[1]-4.5;
+    const g=el("g",{},gSay);
+    el("rect",{x,y,width:w,height:h,rx:2.2,fill:"#fffdf3",stroke:"#1a1a1a","stroke-width":.4},g);
+    if(big)el("path",{d:`M${sp.p[0]-1.5},${y+h-.2} L${sp.p[0]},${sp.p[1]-3.6} L${sp.p[0]+2.5},${y+h-.2}z`,fill:"#fffdf3",stroke:"#1a1a1a","stroke-width":.4,"stroke-linejoin":"round"},g);
+    if(big)el("rect",{x:sp.p[0]-1.2,y:y+h-.9,width:3.4,height:1.2,fill:"#fffdf3"},g);
+    lines.forEach((ln,i)=>{const t=el("text",{x:x+2.5,y:y+1.5+lh*(i+.78),"font-size":fs,fill:"#111","font-family":"Inter","font-weight":600},g);t.textContent=ln;});
+  }
+}
+function setCap(c){if(c!==lastCap){capEl.textContent=c;lastCap=c;}}
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(playing){
+    const s=SCENES[si];
+    if(fi<0){fi=0;ft=0}
+    else{ft+=dt*speed;
+      if(ft>=s.R[fi].d+DWELL+s.R[fi].w){
+        if(fi<s.R.length-1){fi++;ft=0}
+        else if(loop){fi=0;ft=0}
+        else if(si<SCENES.length-1){goScene(si+1,true)}
+        else{playing=false;updBtn()}
+      }}
+  }
+  render();
+  requestAnimationFrame(tick);
+}
+function goScene(i,keepPlaying){
+  si=(i+SCENES.length)%SCENES.length;fi=-1;ft=0;lastCap="";
+  const s=SCENES[si];
+  document.getElementById("stitle").textContent=s.t;
+  document.getElementById("scount").textContent=`Scene ${si+1}/${SCENES.length}`;
+  capEl.textContent=s.f[0].cap;lastCap=s.f[0].cap;
+  document.getElementById("notes").innerHTML=`<h3>Coachingpunkter</h3><ul>${s.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`;
+  document.querySelectorAll(".chip").forEach((c,k)=>c.classList.toggle("on",k===si));
+  const on=document.querySelector(".chip.on");if(on)on.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+  if(!keepPlaying){playing=false;updBtn()}
+}
+function updBtn(){document.getElementById("play").textContent=playing?"⏸ Pause":"▶ Spill"}
+const chips=document.getElementById("chips");
+SCENES.forEach((s,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=`${i+1}. ${s.t}`;b.onclick=()=>{goScene(i,true);playing=true;updBtn()};chips.appendChild(b)});
+document.getElementById("play").onclick=()=>{
+  const s=SCENES[si];
+  if(!playing&&fi===s.R.length-1&&ft>=s.R[fi].d){goScene(si,true)}
+  playing=!playing;updBtn()};
+document.getElementById("prev").onclick=()=>{goScene(si-1,playing)};
+document.getElementById("next").onclick=()=>{goScene(si+1,playing)};
+const speeds=[1,1.5,0.6];let spi=0;
+document.getElementById("speed").onclick=e=>{spi=(spi+1)%speeds.length;speed=speeds[spi];e.target.textContent=(speed===0.6?"0.6":speed)+"×"};
+document.getElementById("loop").onclick=e=>{loop=!loop;e.target.classList.toggle("on",loop)};
+goScene(0);
+requestAnimationFrame(t=>{last=t;tick(t)});
+})();
+</script>
+</body>
+</html>
